@@ -1,6 +1,6 @@
 // Keeps a full copy of the game on the computer, so it starts without internet.
 // release.py rewrites VERSION and FILES. A changed version makes browsers fetch the new game in the background.
-const VERSION = 'defe546885db';
+const VERSION = '3d3957685620';
 const FILES = ["./", "icon-192.png", "icon-512.png", "js/ai.js", "js/app.js", "js/audio.js", "js/bench.js", "js/body.js", "js/core.js", "js/env.js", "js/fx.js", "js/guns.js", "js/main.js", "js/player.js", "js/render.js", "js/sculpt.js", "js/tex.js", "js/ui.js", "js/units.js", "js/worker.js", "js/world.js", "manifest.json"];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
