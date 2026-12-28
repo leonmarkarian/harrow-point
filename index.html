@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Harrow Point</title>
+<meta name="claude:search" content="A first-person tactical shooter set on an open island. The player survives rounds of tougher military units, from conscripts to special forces and helicopters, or clears buildings room by room to rescue hostages. It has simulated ballistics, ragdolls, staged reload drills, grenades and an armoury with exploded, cutaway and path-traced weapon views. A round survival FPS and CQB game with realistic 3D graphics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171b12"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira+Stencil+One&display=swap">
+<style>
+:root{color-scheme:dark;--od:#3c4430;--od2:#2b3122;--deep:#171b12;--bone:#f1ecdc;--dim:#c4c5ae;--chalk:#f2c230;--red:#ff4a2e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--deep);color:var(--bone);font:500 17px/1.45 "Saira Condensed","Arial Narrow",sans-serif;overflow:hidden;user-select:none}
+#gl,#ret,#rad{position:fixed;inset:0;width:100%;height:100%;display:block}#ret,#rad{pointer-events:none}body:not([data-s=hud]) :is(#ret,#rad){display:none}
+h1,h2{font:400 52px/1.02 "Saira Stencil One","Saira Condensed",sans-serif;margin:0;letter-spacing:.01em}h2{font-size:34px}h3{font:600 15px/1.2 "Saira Condensed",sans-serif;color:var(--dim);margin:14px 0 6px}p{margin:0}
+button{font:600 17px/1.2 "Saira Condensed","Arial Narrow",sans-serif;color:var(--bone);background:var(--od);border:0;border-radius:3px;min-height:44px;padding:8px 14px;cursor:pointer;text-align:left}button:hover{background:#4e5840}button:focus-visible,input:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}button[aria-pressed=true],button[aria-selected=true]{background:var(--bone);color:#1c2114}
+.go{background:var(--chalk);color:#1b1c0c;font-size:20px;min-height:52px;text-align:center}.go:hover{background:#ffd64f}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-s="load">
+<canvas id="gl" aria-label="Game view"></canvas><canvas id="ret"></canvas><canvas id="rad"></canvas>
+<style>
+#load,#busy{position:fixed;inset:0;display:grid;align-content:end;gap:14px;padding:max(6vh,24px) max(5vw,16px);background:linear-gradient(#58604a,#2b3122 62%,#171b12)}#busy{background:none;justify-items:start}#busy p{background:var(--od2);padding:12px 18px;border-radius:3px;font-size:20px}
+#load p{font-size:19px;color:var(--bone);max-width:60ch}.bar{height:8px;background:#0008;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--chalk);width:0}
+</style>
+<section id="load" class="scr"><h1>Harrow Point</h1><p id="lt">Loading the engine</p><div class="bar"><i id="lb"></i></div></section>
+<section id="busy" class="scr" hidden><p id="bt"></p></section>
+<style>
+#menu{position:fixed;inset:0 auto 0 0;width:min(560px,100%);background:color-mix(in srgb,var(--od2) 93%,transparent);padding:max(3.5vh,18px) clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:14px;overflow:auto}
+#menu nav{display:flex;gap:4px;flex-wrap:wrap}#menu nav button{padding:8px 12px}
+.list{display:grid;gap:4px}.list button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.list b{font-weight:700}.list span{font-weight:500}#rounds{grid-template-columns:repeat(2,minmax(0,1fr))}#rounds b{width:1.4em;font-size:22px}#miss button{grid-template-columns:minmax(0,1fr);gap:1px}#miss b{font-size:20px}
+.tab{display:grid;gap:12px}#gpu{background:var(--od);padding:10px 12px;border-radius:3px;user-select:text;overflow-wrap:anywhere}#go{position:sticky;bottom:0}#ri{color:var(--dim);min-height:3em}#ri b{color:var(--bone)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.row{display:grid;gap:6px}label{display:grid;gap:4px}input[type=range]{width:100%;height:28px;accent-color:var(--chalk)}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 20px;margin:0}.keys div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff1c;padding:4px 0}.keys dt{color:var(--dim)}.keys dd{margin:0;font-weight:700;text-align:right}
+@media(max-width:520px){#rounds,.keys{grid-template-columns:minmax(0,1fr)}h1{font-size:40px}}
+</style>
+<section id="menu" class="scr" hidden><h1>Harrow Point</h1>
+<button type="button" class="go" id="inst" hidden>Install on this PC</button>
+<button type="button" id="upd" hidden>A new version is ready. Restart the game to get it</button>
+<p id="gpu" hidden></p>
+<p id="touch" hidden>This game needs a keyboard and mouse. Open it on a computer to play.</p>
+<nav role="tablist"><button type="button" role="tab" data-tab="surv" aria-selected="true">Survive</button><button type="button" role="tab" data-tab="cqb" aria-selected="false">Rescue hostages</button><button type="button" id="arm">Armoury</button><button type="button" role="tab" data-tab="set" aria-selected="false">Settings</button><button type="button" role="tab" data-tab="key" aria-selected="false">Controls</button></nav>
+<div class="tab" id="t-surv"><p id="best"></p><div class="list" id="rounds"></div><p id="ri"></p><button type="button" class="go" id="go">Start survival</button></div>
+<div class="tab" id="t-cqb" hidden><p>Enter the building, clear it, free the hostages and walk them out to the ring. Guards and hostages are in different rooms every time.</p><div class="list" id="miss"></div></div>
+<div class="tab" id="t-set" hidden><div class="row"><h3>Difficulty</h3><div class="seg" id="sk"></div></div><div class="row"><h3>Graphics</h3><div class="seg" id="ql"></div><p id="qn" hidden>Graphics changes need a reload. <button type="button" id="qr">Reload now</button></p></div><div class="row"><h3>Stun flashes and camera</h3><div class="seg" id="fb"></div></div><div class="row"><h3>Reload when empty</h3><div class="seg" id="ar"></div></div><button type="button" id="fs">Full screen</button><label for="se">Mouse sensitivity<input id="se" type="range" min=".2" max="3" step=".05"></label><label for="vo">Volume<input id="vo" type="range" min="0" max="1" step=".02"></label></div>
+<div class="tab" id="t-key" hidden><dl class="keys"><div><dt>Move</dt><dd>W A S D</dd></div><div><dt>Sprint, steady breath</dt><dd>Shift</dd></div><div><dt>Fire, aim</dt><dd>Mouse left, right</dd></div><div><dt>Lean</dt><dd>Q, E</dd></div><div><dt>Crouch, prone</dt><dd>C, Z</dd></div><div><dt>Jump, vault, climb in</dt><dd>Space</dd></div><div><dt>Reload, keep magazine</dt><dd>R</dd></div><div><dt>Speed reload, drop it</dt><dd>R twice</dd></div><div><dt>Weapons</dt><dd>1 2 3, wheel</dd></div><div><dt>Fire mode</dt><dd>B</dd></div><div><dt>Throw, hold to ready</dt><dd>G</dd></div><div><dt>Cook grenade</dt><dd>G held + fire</dd></div><div><dt>Underhand throw</dt><dd>Alt held</dd></div><div><dt>Next grenade type</dt><dd>X</dd></div><div><dt>Use, open, free</dt><dd>F</dd></div><div><dt>Kick door, strike</dt><dd>V</dd></div><div><dt>Treat wounds</dt><dd>H</dd></div><div><dt>Night vision</dt><dd>N</dd></div><div><dt>Weapon light</dt><dd>L</dd></div><div><dt>Pause</dt><dd>Esc</dd></div></dl></div>
+</section>
+<style>
+#arms{position:fixed;inset:0;pointer-events:none;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,300px);gap:16px;padding:18px}#arms>*{pointer-events:auto}
+#guns{overflow:auto;align-self:stretch;background:color-mix(in srgb,var(--od2) 90%,transparent);padding:4px 14px 14px;border-radius:3px;min-height:0}#guns>div{display:flex;flex-wrap:wrap;gap:4px}#guns button{padding:6px 10px;font-size:16px}#arms .mid{align-self:end;justify-self:center;pointer-events:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}#arms .mid>*{pointer-events:auto}#arms .mid label{background:var(--od);padding:6px 12px;border-radius:3px;display:flex;align-items:center;gap:10px;width:260px}#smp{flex-basis:100%;text-align:center;color:var(--dim)}
+.side{display:flex;flex-direction:column;gap:10px;overflow:auto;background:color-mix(in srgb,var(--od2) 90%,transparent);padding:14px;border-radius:3px;min-height:0}.side dl,#os{display:grid;gap:0;margin:0}.side dl div,#os div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff1c;padding:4px 0}.side dt,#os dt{color:var(--dim)}.side dd,#os dd{margin:0;font-weight:700;text-align:right}#slots{display:grid;gap:4px}#slots i{font-style:normal;opacity:.6;margin-right:10px}#ths{display:flex;flex-wrap:wrap;gap:4px}#ths button{padding:6px 9px;font-size:15px}
+@media(max-width:900px){#arms{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,46%);padding:10px;gap:8px}#arms .mid{grid-row:2;grid-column:1/-1}#guns,.side{grid-row:3}}
+</style>
+<section id="arms" class="scr" hidden><div id="guns"></div>
+<div class="mid"><label for="ex">Exploded view<input id="ex" type="range" min="0" max="1" step=".01" value="0"></label><button type="button" id="bc" aria-pressed="false">Cutaway</button><button type="button" id="bx" aria-pressed="false">X-ray</button><button type="button" id="bp" aria-pressed="false">Path trace</button><span id="gemw" hidden><button type="button" id="gem" aria-pressed="false">Add a cut gem</button></span><p id="smp"></p></div>
+<div class="side"><h2 id="gn"></h2><p id="gi"></p><dl id="gs"></dl><div class="seg"><button type="button" id="osi"></button><button type="button" id="osu"></button></div><h3>Your kit: pick a slot, then a weapon</h3><div id="slots"></div><h3>Throwables, up to four</h3><div id="ths"></div><button type="button" class="go" id="done">Done</button></div></section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000c}#hud p{margin:0}.tl{position:absolute;left:22px;top:18px}.tl b{font:400 27px/1.1 "Saira Stencil One",sans-serif;display:block}.tr{position:absolute;right:22px;top:18px;text-align:right}#sco{font-size:22px;font-weight:700}#feed p{font-size:16px}#feed b{color:var(--chalk)}
+.br{position:absolute;right:22px;bottom:18px;text-align:right}.br .n{font:400 58px/.95 "Saira Stencil One",sans-serif}.br .n small{font:600 19px "Saira Condensed",sans-serif;margin-left:8px;color:var(--dim)}.bl{position:absolute;left:22px;bottom:18px;display:flex;gap:14px;align-items:end}#man{height:104px;filter:drop-shadow(0 1px 3px #000a)}.bl b{font-size:22px}.bad{color:var(--red)!important}.pl{width:130px;height:5px;background:#0007;margin-top:5px}.pl i{display:block;height:100%;background:#9fb6c9}
+#big{position:absolute;inset:22% 0 auto;text-align:center;opacity:0}#big.on{animation:bg 4.6s}#ba{font:400 60px/1 "Saira Stencil One",sans-serif}#bb{font-size:21px}@keyframes bg{0%{opacity:0;transform:translateY(8px)}8%,78%{opacity:1;transform:none}100%{opacity:0}}
+#note,#sub{position:absolute;left:0;right:0;text-align:center;opacity:0;transition:opacity .2s;font-size:19px}#note{top:66%}#sub{bottom:112px;color:var(--dim)}#note.on,#sub.on{opacity:1}#use{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:#14180ed0;padding:6px 14px;border-radius:3px;font-weight:600;white-space:pre}.sta{position:absolute;left:50%;bottom:40px;width:180px;height:4px;margin-left:-90px;background:#0007;transition:opacity .4s}.sta i{display:block;height:100%;background:var(--bone)}
+.card{position:fixed;inset:0;display:grid;place-content:center;justify-items:stretch;gap:12px;background:#12160dcc;padding:20px}.card>*{width:min(420px,88vw)}
+</style>
+<section id="hud" class="scr" hidden><div class="tl"><b id="rn"></b><span id="en"></span></div><div class="tr"><p id="sco"></p><div id="feed"></div></div>
+<div class="bl"><svg id="man" viewBox="0 0 60 120" aria-hidden="true"><circle data-z="head" cx="30" cy="11" r="8.5"/><path data-z="chest" d="M17 23h26l-2 23H19z"/><path data-z="abdomen" d="M19 48h22l1 14H18z"/><path data-z="armR" d="M15 24l-7 5-3 31h6l5-25z"/><path data-z="armL" d="M45 24l7 5 3 31h-6l-5-25z"/><path data-z="legR" d="M18 64h11l-1 51h-8z"/><path data-z="legL" d="M31 64h11l-2 51h-8z"/></svg><div><p>Blood <b id="bl"></b></p><p>Pulse <b id="hr"></b></p><p id="st"></p><div class="pl" title="Armour plate"><i id="pla"></i></div></div></div>
+<div class="br"><p><span id="tn"></span> <b id="tc"></b></p><p class="n"><span id="am"></span><small id="as"></small></p><p><b id="wn"></b> <span id="wm"></span></p></div>
+<div id="big"><p id="ba"></p><p id="bb"></p></div><p id="note"></p><p id="sub"></p><p id="use" hidden></p><div class="sta"><i id="sta"></i></div></section>
+<section id="pause" class="scr card" hidden><h2>Paused</h2><button type="button" class="go" id="res">Resume</button><button type="button" id="pl">Armoury</button><button type="button" id="fs2">Full screen</button><button type="button" id="quit">Leave to menu</button></section>
+<section id="over" class="scr card" hidden><h2 id="ot"></h2><p id="ow"></p><dl id="os"></dl><button type="button" class="go" id="oa">Try again</button><button type="button" id="om">Menu</button></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/main.js"></script>
+<script>addEventListener('error',e=>{if(document.body.dataset.s==='load'&&e.target?.src)document.getElementById('lt').textContent='A game file could not load. Check your connection and reload.'},true)</script>
+</body></html>
